@@ -20,9 +20,6 @@
 #define BUF_EXTRA (512u / 8u)
 #define MAX_ESCAPE_CODE_LENGTH (BUF_SZ / 4u)
 #define MAX_CSI_PARAMS 256u
-// Pending input smaller than this, typically the echo of typed characters, is
-// parsed without waiting for input_delay
-#define SMALL_PENDING_INPUT_THRESHOLD 1024u
 // See classify_pending_input()
 #define INPUT_PARSE_FORCE_MARGIN (16u * 1024u)
 
@@ -1623,7 +1620,7 @@ classify_pending_input(const PS *self, monotonic_t now) {
     // A chunk this close to the end of the buffer is parsed immediately so a fast
     // producer cannot fill the buffer and block while input_delay is waiting.
     if (pending + INPUT_PARSE_FORCE_MARGIN > BUF_SZ) return PENDING_INPUT_READY;
-    if (pending - self->fresh_input_at < SMALL_PENDING_INPUT_THRESHOLD || self->input_chunk == self->accepted_chunk) return PENDING_INPUT_SMALL;
+    if (self->input_chunk == self->accepted_chunk) return PENDING_INPUT_SMALL;
     return now - self->new_input_at >= OPT(input_delay) ? PENDING_INPUT_READY : PENDING_INPUT_HELD;
 }
 
