@@ -41,12 +41,24 @@ _slangc: tuple[str, ...] = ()
 def slangc() -> tuple[str, ...]:
     global _slangc
     if not _slangc:
-        from kitty.fast_data_types import DEVELOP_ROOT, Shlex
-
-        if DEVELOP_ROOT:
-            _slangc = (os.path.join(DEVELOP_ROOT, 'bin', 'slangc'),)
+        rpath = kitty_run_data.get('bundle_exe_dir', '')
+        candidates = []
+        if rpath:
+            candidates.extend((
+                os.path.join(rpath, 'slangc'),
+                os.path.join(rpath, '..', 'lib', 'kitty', 'bin', 'slangc'),
+            ))
+        for q in candidates:
+            if os.path.isfile(q):
+                _slangc = (q,)
+                break
         else:
-            _slangc = tuple(Shlex(os.environ.get('SLANGC', 'slangc'), False))
+            from kitty.fast_data_types import DEVELOP_ROOT, Shlex
+
+            if DEVELOP_ROOT:
+                _slangc = (os.path.join(DEVELOP_ROOT, 'bin', 'slangc'),)
+            else:
+                _slangc = tuple(Shlex(os.environ.get('SLANGC', 'slangc'), False))
     return _slangc
 
 
