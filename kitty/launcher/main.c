@@ -192,6 +192,14 @@ run_embedded(RunData *run_data) {
     if (PyStatus_Exception(status)) goto fail;
     status = PyConfig_SetBytesString(&config, &config.executable, run_data->exe);
     if (PyStatus_Exception(status)) goto fail;
+#ifdef __APPLE__
+    char pyhome[PATH_MAX + 1];
+    safe_snprintf(pyhome, sizeof(pyhome), "%s/../Frameworks/Python.framework/Versions/3.14", run_data->exe_dir);
+    if (access(pyhome, F_OK) == 0) {
+        status = PyConfig_SetBytesString(&config, &config.home, pyhome);
+        if (PyStatus_Exception(status)) goto fail;
+    }
+#endif
     status = PyConfig_SetBytesString(&config, &config.run_filename, run_data->lib_dir);
     if (PyStatus_Exception(status)) goto fail;
 #ifdef SET_PYTHON_HOME
